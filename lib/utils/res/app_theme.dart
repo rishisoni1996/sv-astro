@@ -3,85 +3,134 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-// Define your theme data
-ThemeData lightTheme = ThemeData(
-  brightness: Brightness.light,
-  primaryColor: AppColors.accent,
-  useMaterial3: false,
-  scaffoldBackgroundColor: AppColors.white,
-  appBarTheme: const AppBarTheme(
-    elevation: 0,
-    backgroundColor: AppColors.white,
-    foregroundColor: AppColors.black,
-  ),
-  textSelectionTheme: TextSelectionThemeData(
-    cursorColor: AppColors.black[500],
-    selectionColor: AppColors.black[500],
-    selectionHandleColor: AppColors.black[500],
-  ),
-  inputDecorationTheme: const InputDecorationTheme(
-    isDense: true,
-    border: InputBorder.none,
-    hintStyle: TextStyle(color: Colors.black45),
-    contentPadding: EdgeInsets.symmetric(vertical: 5, horizontal: 0),
-  ),
-  navigationBarTheme: NavigationBarThemeData(
-    height: 70,
-    labelTextStyle: MaterialStatePropertyAll(
-      GoogleFonts.inter().copyWith(
-        height: 1,
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-      ),
+ThemeData buildLumenTheme() {
+  final base = ThemeData.dark(useMaterial3: true);
+
+  final serif = GoogleFonts.frauncesTextTheme(base.textTheme);
+  final sans = GoogleFonts.interTextTheme(base.textTheme);
+
+  final textTheme = base.textTheme.copyWith(
+    displayLarge: serif.displayLarge?.copyWith(
+      fontSize: 52,
+      fontWeight: FontWeight.w500,
+      color: AppColors.textPrimary,
+      letterSpacing: -1.0,
+      height: 1.05,
     ),
-  ),
-  textTheme: TextTheme(
-    displayLarge: GoogleFonts.cabin(
+    displayMedium: serif.displayMedium?.copyWith(
+      fontSize: 32,
+      fontWeight: FontWeight.w500,
+      color: AppColors.textPrimary,
+      letterSpacing: -0.6,
+      height: 1.1,
+    ),
+    displaySmall: serif.displaySmall?.copyWith(
       fontSize: 28,
-      color: AppColors.black,
-      fontWeight: FontWeight.w800,
+      fontWeight: FontWeight.w500,
+      color: AppColors.textPrimary,
+      letterSpacing: -0.4,
+      height: 1.15,
     ),
-    displayMedium: GoogleFonts.cabin().copyWith(
+    headlineLarge: serif.headlineLarge?.copyWith(
+      fontSize: 30,
+      fontWeight: FontWeight.w500,
+      color: AppColors.textPrimary,
+      height: 1.2,
+    ),
+    headlineMedium: serif.headlineMedium?.copyWith(
+      fontSize: 26,
+      fontWeight: FontWeight.w500,
+      color: AppColors.textPrimary,
+      height: 1.25,
+    ),
+    headlineSmall: serif.headlineSmall?.copyWith(
+      fontSize: 22,
+      fontWeight: FontWeight.w500,
+      color: AppColors.textPrimary,
+      height: 1.3,
+    ),
+    titleLarge: serif.titleLarge?.copyWith(
       fontSize: 20,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w500,
+      color: AppColors.textPrimary,
     ),
-    displaySmall: GoogleFonts.cabin().copyWith(
-      fontSize: 18,
+    titleMedium: sans.titleMedium?.copyWith(
+      fontSize: 17,
       fontWeight: FontWeight.w600,
+      color: AppColors.textPrimary,
     ),
-    titleLarge: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w800),
-    titleMedium: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600),
-    titleSmall: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600),
-    labelLarge: GoogleFonts.inter().copyWith(
+    titleSmall: sans.titleSmall?.copyWith(
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      color: AppColors.textPrimary,
+      letterSpacing: 0.6,
+    ),
+    bodyLarge: sans.bodyLarge?.copyWith(
       fontSize: 16,
       fontWeight: FontWeight.w400,
+      color: AppColors.textPrimary,
+      height: 1.5,
     ),
-    labelMedium: GoogleFonts.inter().copyWith(
+    bodyMedium: sans.bodyMedium?.copyWith(
       fontSize: 14,
       fontWeight: FontWeight.w400,
+      color: AppColors.textSecondary,
+      height: 1.5,
     ),
-    labelSmall: GoogleFonts.inter().copyWith(
-      fontSize: 12,
+    bodySmall: sans.bodySmall?.copyWith(
+      fontSize: 13,
       fontWeight: FontWeight.w400,
+      color: AppColors.textSecondary,
+      height: 1.45,
     ),
-    headlineLarge: GoogleFonts.inter(
-      fontSize: 26,
-      fontWeight: FontWeight.w700,
-      color: AppColors.black,
+    labelLarge: sans.labelLarge?.copyWith(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+      color: AppColors.textPrimary,
     ),
-    headlineMedium: GoogleFonts.inter(
-      fontWeight: FontWeight.w800,
-    ).copyWith(fontSize: 18),
-    headlineSmall: GoogleFonts.inter(
-      fontWeight: FontWeight.w800,
-    ).copyWith(fontSize: 12),
-    bodyLarge: GoogleFonts.roboto(
-      fontWeight: FontWeight.w800,
-      color: AppColors.black,
-    ).copyWith(fontSize: 18),
-    bodyMedium: GoogleFonts.roboto(color: AppColors.black, fontWeight: FontWeight.w600, fontSize: 14),
-    bodySmall: GoogleFonts.roboto(
-      color: AppColors.black,
-    ).copyWith(fontSize: 12),
-  ),
-);
+    labelMedium: sans.labelMedium?.copyWith(
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
+      color: AppColors.textSecondary,
+      letterSpacing: 1.2,
+    ),
+    labelSmall: sans.labelSmall?.copyWith(
+      fontSize: 10,
+      fontWeight: FontWeight.w600,
+      color: AppColors.textTertiary,
+      letterSpacing: 1.4,
+    ),
+  );
+
+  return base.copyWith(
+    brightness: Brightness.dark,
+    scaffoldBackgroundColor: AppColors.bgDeep,
+    canvasColor: AppColors.bgDeep,
+    primaryColor: AppColors.accentPurple,
+    colorScheme: const ColorScheme.dark(
+      brightness: Brightness.dark,
+      primary: AppColors.accentPurple,
+      onPrimary: AppColors.btnPrimaryText,
+      secondary: AppColors.accentTeal,
+      onSecondary: AppColors.bgDeep,
+      tertiary: AppColors.accentGold,
+      onTertiary: AppColors.bgDeep,
+      surface: AppColors.bgCard,
+      onSurface: AppColors.textPrimary,
+      error: Color(0xFFFF8A9A),
+      onError: AppColors.bgDeep,
+    ),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      foregroundColor: AppColors.textPrimary,
+      centerTitle: false,
+    ),
+    textTheme: textTheme,
+    iconTheme: const IconThemeData(color: AppColors.textPrimary, size: 22),
+    dividerColor: AppColors.bgBorder,
+    splashColor: AppColors.overlayWhite05,
+    highlightColor: AppColors.overlayWhite05,
+  );
+}

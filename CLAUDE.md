@@ -18,11 +18,12 @@ flutter build web        # Build web
 
 ## Architecture
 
-This is a Flutter base template using **MVP + Provider** state management.
+This is a Lumen template using **MVP + Provider** state management.
 
 ### Core Pattern
 
 Every feature screen inherits from `BaseScreen` (in `lib/utils/base_utils/base_screen/`), which wires together:
+
 - A **Provider** (`BaseProvider extends ChangeNotifier`) for reactive UI state
 - A **Presenter** (`BasePresenter`) for business logic
 - `ChangeNotifierProvider` integration and configurable scaffold (AppBar, FAB, bottom nav)
@@ -37,17 +38,18 @@ class MyScreen extends BaseScreen<MyProvider, MyPresenter> {
 
 ### Key Utilities (`lib/utils/`)
 
-| Directory | Purpose |
-|---|---|
-| `api_utils/` | Dio HTTP client with auth interceptors and token refresh; `BaseResponse<T>` generic wrapper |
-| `base_utils/` | `BaseScreen`, `BaseView`, `BaseProvider`, `BasePresenter` base classes |
-| `shared_preferences_utils/` | Typed enum-based SharedPreferences abstraction |
-| `res/` | `AppColors`, `AppStrings`, `AppTheme`, `AppAsset` — all constants live here |
-| `fab_utils/` | Reusable FAB component |
+| Directory                   | Purpose                                                                                     |
+| --------------------------- | ------------------------------------------------------------------------------------------- |
+| `api_utils/`                | Dio HTTP client with auth interceptors and token refresh; `BaseResponse<T>` generic wrapper |
+| `base_utils/`               | `BaseScreen`, `BaseView`, `BaseProvider`, `BasePresenter` base classes                      |
+| `shared_preferences_utils/` | Typed enum-based SharedPreferences abstraction                                              |
+| `res/`                      | `AppColors`, `AppStrings`, `AppTheme`, `AppAsset` — all constants live here                 |
+| `fab_utils/`                | Reusable FAB component                                                                      |
 
 ### API Client
 
 `ApiClient` is a singleton (`ApiClient.instance()`) built on Dio. It handles:
+
 - Bearer token attachment via interceptor
 - Automatic token refresh on 401 with loop prevention
 - Session expiration and 403 unauthorized access callbacks

@@ -3,81 +3,83 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  static const MaterialColor scaffoldBG =
-      MaterialColor(0xffeef1f8, <int, Color>{
-        100: Color(0x0deef1f8),
-        200: Color(0x33eef1f8),
-        300: Color(0x59eef1f8),
-        400: Color(0x80eef1f8),
-        500: Color(0x99eef1f8),
-        600: Color(0xb3eef1f8),
-        700: Color(0xcceef1f8),
-        800: Color(0xe6eef1f8),
-        900: Color(0xffeef1f8),
-      });
-  static const MaterialColor white = MaterialColor(0xffffffff, <int, Color>{});
-  static const MaterialColor black = MaterialColor(0xff000000, <int, Color>{
-    100: Color(0x0d000000),
-    200: Color(0x33000000),
-    300: Color(0x59000000),
-    400: Color(0x80000000),
-    500: Color(0x99000000),
-    600: Color(0xb3000000),
-    700: Color(0xcc000000),
-    800: Color(0xe6000000),
-    900: Color(0xff000000),
-  });
-  static const MaterialColor textGrey = MaterialColor(0xff7e8183, <int, Color>{
-    100: Color(0xffdbe1e1),
-    200: Color(0xffc6cccc),
-    300: Color(0xffaab2b2),
-    400: Color(0xff95999a),
-    500: Color(0xff7e8183),
-    600: Color(0xff666769),
-    700: Color(0xff565759),
-    800: Color(0xff4a4a4d),
-    900: Color(0xff3c3c3f),
-  });
+  // Backgrounds
+  static const Color bgDeep = Color(0xFF0B0B1A);
+  static const Color bgCard = Color(0xFF151530);
+  static const Color bgBorder = Color(0xFF252548);
+  static const Color bgAccent = Color(0xFF1A0B3A);
+  static const Color bgElevated = Color(0xFF1C1C3A);
 
-  static const MaterialColor primary = MaterialColor(0xff000000, <int, Color>{
-    100: Color(0x11000000),
-    200: Color(0x22000000),
-    300: Color(0x33000000),
-    400: Color(0x44000000),
-    500: Color(0x55000000),
-    600: Color(0x66000000),
-    700: Color(0x77000000),
-    800: Color(0xaa000000),
-    900: Color(0xff000000),
-  });
+  // Text
+  static const Color textPrimary = Color(0xFFF5F3FF);
+  static const Color textSecondary = Color(0xFFA9A5C7);
+  static const Color textTertiary = Color(0xFF6E6A8A);
 
-  static const MaterialColor accent = MaterialColor(0xFFFFC801, <int, Color>{
-    100: Color(0xFFFFC801),
-    200: Color(0xFFFFC801),
-    300: Color(0xFFFFC801),
-    400: Color(0xFFFFC801),
-    500: Color(0xFFFFC801),
-    600: Color(0xFFFFC801),
-    700: Color(0xFFFFC801),
-    800: Color(0xFFFFC801),
-    900: Color(0xFFFFC801),
-  });
+  // Accents
+  static const Color accentPurple = Color(0xFFC9A7FF);
+  static const Color accentPurpleDark = Color(0xFF8B6BC4);
+  static const Color accentTeal = Color(0xFF7EE6D4);
+  static const Color accentGold = Color(0xFFFFD89E);
+  static const Color accentLight = Color(0xFFE5DDFA);
 
-  static const MaterialColor appBarBG = MaterialColor(0xffe5f2fd, <int, Color>{
-    100: Color(0xffe7edf5),
-    200: Color(0xffe5f2fd),
-  });
+  // Tag tones
+  static const Color tagPurpleBg = Color(0x33C9A7FF);
+  static const Color tagPurpleBorder = Color(0x66C9A7FF);
+  static const Color tagGoldBg = Color(0x33FFD89E);
+  static const Color tagGoldBorder = Color(0x66FFD89E);
+  static const Color tagTealBg = Color(0x337EE6D4);
+  static const Color tagTealBorder = Color(0x667EE6D4);
 
-  static const MaterialColor planViewBGColor = MaterialColor(
-    0xAADDE7F3,
-    <int, Color>{100: Color(0xAADDE7F3), 200: Color(0xAADDE7F3)},
+  // Surface overlays
+  static const Color overlayWhite05 = Color(0x0DFFFFFF);
+  static const Color overlayWhite10 = Color(0x1AFFFFFF);
+
+  // Buttons
+  static const Color btnPrimary = accentPurple;
+  static const Color btnPrimaryText = Color(0xFF1A0B3A);
+  static const Color btnGhostBorder = Color(0x33C9A7FF);
+
+  // Gradients
+  static const LinearGradient moonGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFF5F3FF), Color(0xFFC9A7FF), Color(0xFF8B6BC4)],
   );
 
-  static const Color buttonRed = Color(0xFFDD0406);
-  static const Color buttonBlue = Color(0xFF2073FF);
-  static const Color buttonLightGrey = Color(0xFFF0F0F0);
-  static const Color commentBG = Color(0xFFF2F7F8);
-  static const Color sidePanelBG = Color(0xFFF3F3F3);
-  static const Color lightWhite = Color(0xFFEFEFEF);
-  static const Color contentPillBG = Color(0xFFF2F7F8);
+  static const RadialGradient orbGradient = RadialGradient(
+    colors: [Color(0xFFC9A7FF), Color(0xFF8B6BC4), Color(0x008B6BC4)],
+    stops: [0.0, 0.55, 1.0],
+  );
+
+  static const LinearGradient cardOverlay = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0x1AC9A7FF), Color(0x0D8B6BC4)],
+  );
+
+  static const LinearGradient tealCardGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0x337EE6D4), Color(0x1A7EE6D4)],
+  );
+
+  static const LinearGradient goldCardGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0x33FFD89E), Color(0x1AFFD89E)],
+  );
+
+  // Avatar gradient (used for Maya monogram)
+  static const LinearGradient avatarGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFC9A7FF), Color(0xFF8B6BC4)],
+  );
+
+  // Hero card dark gradient (HomeB)
+  static const LinearGradient heroDarkGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF1A0B3A), Color(0xFF0B0B1A)],
+  );
 }

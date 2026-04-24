@@ -1,215 +1,161 @@
 class AppStrings {
-
   AppStrings._();
 
-  /// HOME
-  static const String lblMyNumbers = "My Numbers";
-  static const String lblGetNumber = "Get a Number";
-  static const String titleGetNumber = "Get Number";
-  static const String txtGetNumber = "Get your new number to verify your new Whatsapp or WA Business account.";
-  static const String txtNoNumber = "You don't have any numbers yet.";
-  static const String txtTapGetNumber = "Tap + to get a number";
-  static const String lblGuaranteedVerification = "Guaranteed Verification";
-
-  /// COUNTRY
-  static const String titleSelectCountry = "Select Country";
-  static const String lblCountrySearch = "Search for countries";
-  static const String lblGet = "Get";
-
-  /// SERVICE
-  static const String titleSelectService = "Select Service";
-  static const String lblServiceSearch = "Search for services";
-  static const String txtSelectService = "Select service you want to get a number for.";
-
-  /// SUPPORT
-  static const String lblHaveProblem = "I have a problem";
-  static const String lblRateUs = "Rate Us";
-  static const String lblSupport = "Support";
-  static const String lblPrivacyPolicy = "Privacy Policy";
-  static const String lblTermsOfUse = "Terms of Use";
-
-  /// NUMBER_PURCHASE
-  static const String titleGetNumberForVerification = "Get a number for verification";
-  static const String lblSelectedService = "Selected Service:";
-  static const String lblSelectedCountry = "Selected Country:";
-  static const String lblCurrentCreditBalance = "Current Credit Balance:";
-  static const String lblPlan = "Plan:";
-  static const String lblAddMore = "Add More";
-  static const String lbl10Mins = "10 - min pass";
-  static const String lbl50Credits = "\$50 Credits";
-  static const String txtGetCreditsBack = "If you don't receive a verification SMS within 10 minutes, your credits will be refunded.";
-
-  /// MESSAGES_SCREEN
-  static const String lblMessages = "Messages";
-  static const String lblMessagesSearch = "Message Search";
-
-  /// NEW_MESSAGES_SCREEN
-  static const String titleNewMessage = "New Messages";
-  static const String lblEnterPhoneNumber = "Enter a Phone Number";
-
-  /// CHAT_SCREEN
-  static const String lblEnterMessage = "Enter your message";
-
-  /// REGISTRATION_SCREEN
-  static const String lblRegistration = "Registration";
-  static const String titleRegistrationHeader = "Sync with your Caller ID";
-  static const String txtRegistrationHeader = "We'll text a code to verify your phone";
-  static const String txtRegistrationDsc = "When your phone number is not linked, your call won't show a caller ID. To avoid your call being mistaken for spam and to effortlessly connect with your contacts, consider associating your phone number with 2nd Phone as your caller ID.";
-  static const String lblGetOTP = "GET OTP";
-
-  /// OTP_SCREEN
-  static const String titleOTPHeader = "What\'s the code?";
-  static const String txtOTPHeader = "Enter the code sent to +91 (886) 651-1911";
-  static const String lblVerifyOTP = "VERIFY OTP";
-  static const String lblResendCode = "Resend code";
-
-  /// CHOOSE_PHONE_NUMBER
-  static const String titleChoosePhoneNumber = "Choose Phone Number";
-  static const String lblSelectCountry = "Select Country";
-  static const String lblSelectAreaCode = "Select Area Code";
-  static const String lblSearchAreaCode = "Search Area Code or State";
-  static const String lblNoAreaCodeFound = "No area code found.";
-  static const String lblSelectPhoneNumber = "Select Phone Number";
-  static const String lblChooseFromQuickList = "Choose from Quick List:";
-  static const String txtNoPhoneNumberAvailable = "There are no Phone Numbers available for the selected Area Code.";
-
-  /// AUTO_ASSIGN_NUMBER_SCREEN
-  static const String titleAutoAssignNumber = "Your second texting number is ready for you.";
-  static const String lblChangeNumber = "Change number";
-  static const String lblContinue = "Continue";
-
-  /// RECENT_CALL_LOGS
-  static const String titleRecents = "Recents";
-  static const String lblIncoming = "Incoming";
-  static const String lblOutgoing = "Outgoing";
-  static const String lblMissedCall = "Missed Call";
-
-  /// INTRO/ONBOARDING
-  static const String introWelcomeTitle = "WELCOME !!";
-  static const String introWelcomeSubtitle = " is an App for\nPremium NRI communities";
-  static const String introCommunitiesTitle = "Verified LOCAL COMMUNITIES";
-  static const String introCommunitiesSubtitle = "Discover & join local\nclubs & communities";
-  static const String introEventsTitle = "LOCAL EVENTS & MEETUPS";
-  static const String introEventsSubtitle = "Discover Local Socials & Hangouts";
-  static const String introLocationLine1 = "What's your current";
-  static const String introLocationLine2 = "City ??";
-  static const String introLocationSubtitle = "We collect your location data to show nearby clubs, events, and meetups. Your location is only used to personalize your experience and is not shared with third parties. You can change this anytime in settings.";
-  static const String lblContinueButton = "Allow Location";
-  static const String lblSkip = "Skip";
-
-  /// AUTHENTICATION
   // Brand
-  static const String brandName = "AbroadClubs";
+  static const String appName = "Lumen";
+  static const String tagline = "Your dreams, decoded.";
 
-  // Welcome Screen
-  static const String welcomePrefix = "Welcome to";
-  static const String welcomeLoginButton = "Login";
-  static const String welcomeLogInButton = "Log in";
-  static const String welcomeRegisterButton = "Register";
-  static const String welcomeOrDivider = "or";
-  static const String welcomeSocialLogin = "Sign in with:";
-  static const String welcomeTermsPrefix = "By continuing, you agree to our ";
-  static const String welcomeTermsLink = "Terms of Service";
-  static const String welcomeTermsAnd = " and ";
-  static const String welcomePrivacyLink = "Privacy Policy";
-  static const String welcomeFooter = "Connect with verified NRI communities worldwide";
-  static const String exitDialogTitle = "Exit App";
-  static const String exitDialogMessage = "Are you sure you want to exit AbroadClubs?";
-  static const String exitDialogCancel = "Cancel";
-  static const String exitDialogExit = "Exit";
+  // Welcome
+  static const String welcomeHeading = "Your dreams are telling you something";
+  static const String welcomeBody =
+      "Record what you saw last night. Decode what it means. Discover the patterns shaping your life.";
+  static const String welcomeCtaBegin = "Begin journey";
+  static const String welcomeCtaSignIn = "Already have account";
 
-  // Registration Screen
-  static const String registrationPrefix = "Register to";
-  static const String registrationSignUpFor = "Sign up for";
-  static const String registrationFirstNameLabel = "First Name";
-  static const String registrationFirstNameHint = "Enter your first name";
-  static const String registrationFirstNamePlaceholder = "First Name";
-  static const String registrationLastNameLabel = "Last Name";
-  static const String registrationLastNameHint = "Enter your last name";
-  static const String registrationLastNamePlaceholder = "Last Name";
-  static const String registrationPhoneLabel = "Phone Number";
-  static const String registrationPhoneHint = "Enter your phone number";
-  static const String registrationPhonePlaceholder = "Phone Number";
-  static const String registrationNextButton = "Next";
-  static const String registrationSignUpButton = "Sign UP \u2192";
-  static const String registrationLoginPrompt = "Already have an account?  ";
-  static const String registrationLoginLink = "Login";
+  // Quiz
+  static const String quizContinue = "Continue";
+  static const String quiz1Question = "How do you identify?";
+  static const List<String> quiz1Options = [
+    "Woman",
+    "Man",
+    "Non-binary",
+    "Prefer not to say",
+  ];
+  static const String quiz3Question = "What's drawn you here tonight?";
+  static const String quiz3Subtext = "Select up to 3";
+  static const List<String> quiz3Options = [
+    "I want to understand my dreams",
+    "Feel more connected to myself",
+    "Find guidance for what's ahead",
+    "Explore astrology and tarot",
+    "Just curious",
+  ];
+  static const String quiz5Question = "When were you born?";
+  static const String quiz5Subtext = "Your birth chart shapes every reading";
+  static const String quiz5DateLabel = "Date of birth";
+  static const String quiz5TimeLabel = "Time of birth";
+  static const String quiz8Question = "Where were you born?";
+  static const String quiz8Subtext = "Your birth location completes the chart";
+  static const String quiz8Hint = "City, country";
 
-  // Registration OTP Screen
-  static const String registrationOtpPrefix = "Verify your number";
-  static const String registrationOtpDescription = "We've sent a 4-digit code to";
-  static const String registrationOtpInputLabel = "Enter Verification Code";
-  static const String registrationOtpVerifyButton = "Verify";
-  static const String registrationOtpResendPrefix = "Didn't receive code? ";
-  static const String registrationOtpResendLink = "Resend";
-  static const String registrationOtpResendTimer = "Resend in ";
-  static const String registrationOtpResendSeconds = "s";
+  // Sign in
+  static const String signInHeading = "Welcome back";
+  static const String signInSubheading = "Pick up where you left off";
+  static const String signInApple = "Continue with Apple";
+  static const String signInGoogle = "Continue with Google";
+  static const String signInEmail = "Continue with email";
+  static const String signInNewHere = "New here? Begin your journey";
 
-  // Login Screen
-  static const String loginPrefix = "Login to";
-  static const String loginPhoneLabel = "Phone Number";
-  static const String loginPhoneHint = "Enter your phone number";
-  static const String loginNextButton = "Next";
-  static const String loginRegisterPrompt = "Don't have an account? ";
-  static const String loginRegisterLink = "Register";
+  // Cosmic
+  static const String cosmicGreeting = "Meet your cosmic self, Maya";
+  static const String cosmicSubheading =
+      "This is the foundation. Every dream, every reading, every nudge is shaped by these three.";
+  static const String cosmicSunDesc =
+      "Your Scorpio Sun burns quiet and steady. You're built to see what others would rather not.";
+  static const String cosmicMoonDesc =
+      "Your Cancer Moon feels everything, holds everything, and remembers everything.";
+  static const String cosmicRisingDesc =
+      "Your Leo Rising is the warm lantern you hold up to the world — even when no one's looking.";
+  static const List<String> cosmicTraits = [
+    "You process emotions privately",
+    "You're drawn to hidden meanings",
+    "You feel safest with depth",
+  ];
+  static const String cosmicCta = "See what tonight holds";
 
-  // Login Screen (Updated)
-  static const String loginFor = "Log in for";
-  static const String loginPhonePlaceholder = "Phone Number";
-  static const String loginButton = "Log in \u2192";
-  static const String loginNewUser = "New to AbroadClubs?  ";
+  // Home
+  static const String homeDateBadge = "Sun · Mar 14";
+  static const String homeGreeting = "Morning, Maya";
+  static const String homeGuidance =
+      "Today asks you to listen for what's beneath the noise. Your Cancer moon is full and the tide is high — feelings will arrive without warning. Trust them.";
+  static const String homeSubGuidance =
+      "Mercury is settling. The week ahead will reward stillness over speed.";
+  static const String homeRecordCta = "Record last night's dream";
+  static const String homeTarotCta = "Pull today's card";
+  static const String homeWeeklyTitle = "This week's horoscope";
+  static const String homeWeeklyBody =
+      "Two long-running tensions begin to release. Watch Wednesday — a quiet truth surfaces.";
 
-  // Login OTP Screen
-  static const String loginOtpPrefix = "Log in for";
-  static const String loginOtpDescription = "We've sent a 4-digit code to";
-  static const String loginOtpInputLabel = "Enter Verification Code";
-  static const String loginOtpVerifyButton = "Login";
-  static const String loginOtpResendPrefix = "Didn't receive code? ";
-  static const String loginOtpResendLink = "Resend";
-  static const String loginOtpResendTimer = "Resend in ";
-  static const String loginOtpResendSeconds = "s";
+  // Bottom nav
+  static const String navToday = "Today";
+  static const String navDreams = "Dreams";
+  static const String navReadings = "Readings";
+  static const String navYou = "You";
 
-  // OTP Screen Common
-  static const String otpTermsPrefix = "By proceeding, you agree";
-  static const String otpTermsLine2 = "to our ";
-  static const String otpTermsLink = "Terms";
-  static const String otpTermsAnd = " & ";
-  static const String otpPrivacyLink = "Privacy Policy";
-  static const String otpTermsUrl = "https://abroadclubs.com/terms-conditions.html";
-  static const String otpPrivacyUrl = "https://abroadclubs.com/privacy-policy.html";
+  // Journal
+  static const String journalTitle = "Journal";
+  static const String journalAll = "All";
+  static const String journalWeek = "This week";
+  static const String journalMonth = "This month";
 
-  // Interests Screen
-  static const String interestsTitle = "What are you interested in?";
-  static const String interestsSubtitle = "Choose 3 or more";
-  static const String interestsNextButton = "Next";
+  // Dream entry
+  static const String entryRecording = "Recording…";
+  static const String entryTranscriptHint =
+      "Speak freely. We'll keep the words just as they came.";
+  static const String entryInterpret = "Interpret my dream";
+  static const List<String> entryTypeTags = [
+    "Nightmare",
+    "Recurring",
+    "Lucid",
+    "Vivid",
+    "Fragment",
+  ];
+  static const List<String> entryEmotionTags = [
+    "Peaceful",
+    "Anxious",
+    "Confused",
+    "Inspired",
+    "Heavy",
+  ];
 
-  // Profile Screen
-  static const String profileTitle = "Your profile";
-  static const String profileUsernamePlaceholder = "Pick a Username *";
-  static const String profileBioPlaceholder = "Bio *";
-  static const String profileDoneButton = "Done";
+  // Dream interpretation
+  static const String interpReadFull = "Read full dream";
+  static const String interpCoreMeaning = "Core meaning";
+  static const String interpReveals = "What this reveals";
+  static const String interpGuidance = "Guidance for today";
+  static const String interpSymbols = "Associated symbols";
 
-  // Error Messages
-  static const String errorFirstNameRequired = "Please enter your first name";
-  static const String errorLastNameRequired = "Please enter your last name";
-  static const String errorPhoneRequired = "Please enter your phone number";
-  static const String errorPhoneInvalid = "Please enter a valid phone number";
-  static const String errorOtpRequired = "Please enter the verification code";
-  static const String errorOtpInvalid = "Please enter a valid 4-digit code";
-  static const String errorPhoneAlreadyExists = "This phone number is already registered. Please login instead.";
-  static const String errorUserNotFound = "No account found with this phone number. Please register first.";
-  static const String errorInvalidOtp = "OTP you have entered is incorrect. Please try again.";
-  static const String errorNetworkFailure = "Network error. Please check your connection and try again.";
-  static const String errorUnknown = "Something went wrong. Please try again.";
+  // Patterns
+  static const String patternsTitle = "Your patterns";
+  static const String patternsSubtitle =
+      "Recurring symbols, themes, and emotional weather across your dreams.";
+  static const String patternsSymbols = "Recurring symbols";
+  static const String patternsThemes = "Emotional themes";
+  static const String patternsWeekly = "Weekly summary · Mar 8–14";
+  static const String patternsLocked = "Locked — Premium";
 
-  // Posts
-  static const String lblAnonymousMember = "Anonymous Member";
+  // Tarot
+  static const String tarotPullHeading = "Take a breath";
+  static const String tarotPullSubheading =
+      "When you're ready, choose the card that pulls you closest.";
+  static const String tarotDeckName = "Celestial · 22 Major Arcana";
+  static const String tarotSection1 = "What this card shows";
+  static const String tarotSection2 = "How it applies to you today";
+  static const String tarotSection3 = "A question to carry";
+  static const String tarotSave = "Save to journal";
+  static const String tarotPullAnother = "Pull another";
 
-  // Social Auth
-  static const String socialAuthComingSoon = "Coming Soon";
-  static const String socialAuthComingSoonMessage = "Social authentication will be available soon!";
-  static const String socialAuthGoogle = "Google";
-  static const String socialAuthApple = "Apple";
-  static const String socialAuthLinkedIn = "LinkedIn";
+  // You
+  static const String youDreamCount = "42 dreams logged · Member since Mar 2026";
+  static const String youChartTitle = "Your chart";
+  static const String youChartSigns = "Scorpio · Cancer · Leo";
+  static const String youChartMeta = "Mar 14, 1995 · 4:32 AM · Brooklyn, NY";
+  static const String youPremiumLabel = "Premium · Annual";
+  static const String youPremiumRenews = "Renews March 14, 2027";
+  static const String youManageSub = "Manage subscription →";
 
+  // Paywall
+  static const String paywallHeading = "Unlock your full reading";
+  static const String paywallSubheading =
+      "Get unlimited interpretations, daily guidance, and full pattern analysis. Free for 3 days.";
+  static const String paywallCta = "Start your 3-day free trial";
+  static const String paywallFinePrint =
+      "Cancel anytime. Trial auto-converts unless cancelled before it ends.";
+  static const String paywallRestore = "Restore";
+  static const String paywallTerms = "Terms";
+  static const String paywallPrivacy = "Privacy";
+  static const String paywallFeature1 = "Unlimited AI dream interpretations";
+  static const String paywallFeature2 = "Daily personalized guidance";
+  static const String paywallFeature3 = "Tarot and oracle readings";
+  static const String paywallFeature4 = "Pattern analysis across all your dreams";
 }

@@ -32,8 +32,10 @@ class _BaseScreenBuilderState<PV extends BaseProvider> extends State<BaseScreenB
     return widget.baseScreen.createScaffoldView() ??
         AnnotatedRegion<SystemUiOverlayStyle>(
           value: const SystemUiOverlayStyle(
-            systemNavigationBarColor: Colors.white,
-            systemNavigationBarIconBrightness: Brightness.dark,
+            systemNavigationBarColor: AppColors.bgDeep,
+            systemNavigationBarIconBrightness: Brightness.light,
+            statusBarIconBrightness: Brightness.light,
+            statusBarBrightness: Brightness.dark,
           ),
           child: PopScope(
             canPop: widget.baseScreen.isBackEnabled,
@@ -44,7 +46,7 @@ class _BaseScreenBuilderState<PV extends BaseProvider> extends State<BaseScreenB
 
   Scaffold _buildScaffold(BuildContext context) {
     return Scaffold(
-      backgroundColor: widget.baseScreen.backgroundColor ?? AppColors.white,
+      backgroundColor: widget.baseScreen.backgroundColor ?? AppColors.bgDeep,
       appBar: getAppBar(context),
       body: widget.baseScreen.createView(),
       floatingActionButton: widget.baseScreen.appFloatingActionButton?.button,
@@ -72,11 +74,12 @@ class _BaseScreenBuilderState<PV extends BaseProvider> extends State<BaseScreenB
     }
     return widget.baseScreen.customAppBar ??
         AppBar(
-          systemOverlayStyle: SystemUiOverlayStyle(
-            systemNavigationBarColor: Colors.white
+          systemOverlayStyle: const SystemUiOverlayStyle(
+            systemNavigationBarColor: AppColors.bgDeep,
+            statusBarIconBrightness: Brightness.light,
           ),
           leading: widget.baseScreen.isBackEnabled ? IconButton(
-            icon: Icon(Icons.arrow_back, color: AppColors.black),
+            icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
             onPressed: () => Navigator.pop(context),
           ) : null,
           titleSpacing: 0,
