@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_app/modules/onboarding/onboarding_buffer.dart';
 import 'package:flutter_app/router/app_router.dart';
 import 'package:flutter_app/utils/res/app_colors.dart';
 import 'package:flutter_app/utils/res/app_strings.dart';
@@ -48,7 +49,10 @@ class WelcomeScreen extends StatelessWidget {
                   const Spacer(flex: 3),
                   LumenButton(
                     label: AppStrings.welcomeCtaBegin,
-                    onPressed: () => context.push('${AppRoutes.quiz}/1'),
+                    onPressed: () {
+                      OnboardingBuffer.instance.clear();
+                      context.push('${AppRoutes.quiz}/1');
+                    },
                   ),
                   const SizedBox(height: 12),
                   LumenButton(

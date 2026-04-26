@@ -10,6 +10,7 @@ class LumenButton extends StatelessWidget {
   final IconData? leadingIcon;
   final bool fullWidth;
   final double height;
+  final bool isLoading;
 
   const LumenButton({
     super.key,
@@ -19,6 +20,7 @@ class LumenButton extends StatelessWidget {
     this.leadingIcon,
     this.fullWidth = true,
     this.height = 52,
+    this.isLoading = false,
   });
 
   @override
@@ -60,10 +62,12 @@ class LumenButton extends StatelessWidget {
         break;
     }
 
+    final disabled = isLoading || onPressed == null;
+
     final child = Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: onPressed,
+        onTap: disabled ? null : onPressed,
         borderRadius: BorderRadius.circular(14),
         child: Ink(
           height: height,
@@ -71,23 +75,37 @@ class LumenButton extends StatelessWidget {
             color: bg,
             borderRadius: BorderRadius.circular(14),
             border: border,
-            boxShadow: shadow,
+            boxShadow: isLoading ? null : shadow,
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (leadingIcon != null) ...[
-                Icon(leadingIcon, color: fg, size: 18),
-                const SizedBox(width: 10),
-              ],
-              Text(label, style: textStyle?.copyWith(color: fg)),
-            ],
+          child: Center(
+            child: isLoading
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.4,
+                      valueColor: AlwaysStoppedAnimation<Color>(fg),
+                    ),
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (leadingIcon != null) ...[
+                        Icon(leadingIcon, color: fg, size: 18),
+                        const SizedBox(width: 10),
+                      ],
+                      Text(label, style: textStyle?.copyWith(color: fg)),
+                    ],
+                  ),
           ),
         ),
       ),
     );
 
-    return fullWidth ? SizedBox(width: double.infinity, child: child) : child;
+    return Opacity(
+      opacity: disabled && !isLoading ? 0.6 : 1.0,
+      child: fullWidth ? SizedBox(width: double.infinity, child: child) : child,
+    );
   }
 }

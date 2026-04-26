@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_app/modules/onboarding/onboarding_buffer.dart';
 import 'package:flutter_app/router/app_router.dart';
 import 'package:flutter_app/utils/res/app_colors.dart';
 import 'package:flutter_app/utils/res/app_strings.dart';
@@ -11,7 +12,20 @@ import 'package:go_router/go_router.dart';
 class SignInScreen extends StatelessWidget {
   const SignInScreen({super.key});
 
-  void _advance(BuildContext context) => context.go(AppRoutes.homeToday);
+  void _comingSoon(BuildContext context, String provider) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.bgCard,
+          behavior: SnackBarBehavior.floating,
+          content: Text(
+            '$provider sign-in is coming soon. Use email for now.',
+            style: const TextStyle(color: AppColors.textPrimary),
+          ),
+        ),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,28 +56,31 @@ class SignInScreen extends StatelessWidget {
                         label: AppStrings.signInApple,
                         variant: LumenButtonVariant.light,
                         leadingIcon: Icons.apple,
-                        onPressed: () => _advance(context),
+                        onPressed: () => _comingSoon(context, 'Apple'),
                       ),
                       const SizedBox(height: 12),
                       LumenButton(
                         label: AppStrings.signInGoogle,
                         variant: LumenButtonVariant.dark,
                         leadingIcon: Icons.g_mobiledata,
-                        onPressed: () => _advance(context),
+                        onPressed: () => _comingSoon(context, 'Google'),
                       ),
                       const SizedBox(height: 12),
                       LumenButton(
                         label: AppStrings.signInEmail,
                         variant: LumenButtonVariant.dark,
                         leadingIcon: Icons.mail_outline,
-                        onPressed: () => _advance(context),
+                        onPressed: () => context.push(AppRoutes.emailSignIn),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 28),
                 GestureDetector(
-                  onTap: () => context.go('${AppRoutes.quiz}/1'),
+                  onTap: () {
+                    OnboardingBuffer.instance.clear();
+                    context.push('${AppRoutes.quiz}/1');
+                  },
                   child: Text(
                     AppStrings.signInNewHere,
                     style: const TextStyle(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_app/modules/onboarding/onboarding_buffer.dart';
 import 'package:flutter_app/router/app_router.dart';
 import 'package:flutter_app/utils/res/app_colors.dart';
 import 'package:flutter_app/utils/res/app_strings.dart';
@@ -31,12 +32,63 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   void _continue() {
+    _captureAnswer();
     final next = _nextStep(widget.step);
     if (next == null) {
-      context.go(AppRoutes.cosmic);
+      // Last quiz step — answers are buffered in memory; the register screen
+      // will replay them after /auth/register succeeds.
+      context.go(AppRoutes.register);
     } else {
       context.push('${AppRoutes.quiz}/$next');
     }
+  }
+
+  void _captureAnswer() {
+    final buffer = OnboardingBuffer.instance;
+    switch (widget.step) {
+      case 1:
+        if (_singleChoice != null) {
+          buffer.put(1, {
+            'identity': AppStrings.quiz1Options[_singleChoice!],
+          });
+        }
+        break;
+      case 3:
+        if (_multiChoice.isNotEmpty) {
+          buffer.put(3, {
+            'intentions': _multiChoice
+                .map((i) => AppStrings.quiz3Options[i])
+                .toList(),
+          });
+        }
+        break;
+      case 5:
+        if (_birthDate != null) {
+          buffer.put(5, {
+            'birthDate': _formatBirthDate(_birthDate!),
+            if (_birthTime != null) 'birthTime': _formatBirthTime(_birthTime!),
+          });
+        }
+        break;
+      case 8:
+        final loc = _birthLocation.text.trim();
+        if (loc.isNotEmpty) {
+          buffer.put(8, {'birthLocation': loc});
+        }
+        break;
+    }
+  }
+
+  static String _formatBirthDate(DateTime d) {
+    final m = d.month.toString().padLeft(2, '0');
+    final day = d.day.toString().padLeft(2, '0');
+    return '${d.year}-$m-$day';
+  }
+
+  static String _formatBirthTime(TimeOfDay t) {
+    final h = t.hour.toString().padLeft(2, '0');
+    final m = t.minute.toString().padLeft(2, '0');
+    return '$h:$m';
   }
 
   int? _nextStep(int current) {

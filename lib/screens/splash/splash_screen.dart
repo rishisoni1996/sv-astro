@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_app/modules/users/providers/user_provider.dart';
 import 'package:flutter_app/router/app_router.dart';
 import 'package:flutter_app/utils/res/app_colors.dart';
 import 'package:flutter_app/utils/res/app_strings.dart';
+import 'package:flutter_app/utils/shared_preferences_utils/share_preferences_utils.dart';
 import 'package:flutter_app/widgets/lumen_moon_glyph.dart';
 import 'package:flutter_app/widgets/lumen_starfield.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -17,7 +20,6 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _barController;
-  Timer? _timer;
 
   @override
   void initState() {
@@ -26,14 +28,39 @@ class _SplashScreenState extends State<SplashScreen>
       vsync: this,
       duration: const Duration(milliseconds: 1800),
     )..forward();
-    _timer = Timer(const Duration(milliseconds: 2200), () {
-      if (mounted) context.go(AppRoutes.welcome);
-    });
+    // Run animation and gating in parallel; whichever finishes first waits.
+    _bootstrap();
+  }
+
+  Future<void> _bootstrap() async {
+    final animation = Future.delayed(const Duration(milliseconds: 1800));
+    final route = await _resolveRoute();
+    await animation;
+    if (!mounted) return;
+    context.go(route);
+  }
+
+  Future<String> _resolveRoute() async {
+    final loggedIn =
+        SharedPrefUtil.getBool(SharedPrefEnum.IS_LOGGED_IN) ?? false;
+    final accessToken = SharedPrefUtil.getString(SharedPrefEnum.USER_TOKEN);
+
+    if (!loggedIn || accessToken == null || accessToken.isEmpty) {
+      return AppRoutes.welcome;
+    }
+
+    // Hydrate user. If the access token is expired, the Dio interceptor will
+    // silently rotate via /auth/refresh and retry. If refresh also fails,
+    // the interceptor surfaces the session-expired dialog and routes to
+    // /welcome on its own — in that case fetchMe() returns false and we
+    // fall back to /welcome too.
+    final ok = await context.read<UserProvider>().fetchMe();
+    if (!mounted) return AppRoutes.welcome;
+    return ok ? AppRoutes.homeToday : AppRoutes.welcome;
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
     _barController.dispose();
     super.dispose();
   }

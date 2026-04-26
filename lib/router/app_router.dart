@@ -14,8 +14,11 @@ import 'package:flutter_app/screens/sign_in/sign_in_screen.dart';
 import 'package:flutter_app/screens/splash/splash_screen.dart';
 import 'package:flutter_app/screens/tarot_meaning/tarot_meaning_screen.dart';
 import 'package:flutter_app/screens/tarot_pull/tarot_pull_screen.dart';
+import 'package:flutter_app/screens/register/register_screen.dart';
+import 'package:flutter_app/screens/sign_in/email_login_screen.dart';
 import 'package:flutter_app/screens/welcome/welcome_screen.dart';
 import 'package:flutter_app/screens/you/you_screen.dart';
+import 'package:flutter_app/utils/deep_link_handler.dart';
 import 'package:go_router/go_router.dart';
 
 class AppRoutes {
@@ -25,6 +28,8 @@ class AppRoutes {
   static const String welcome = '/welcome';
   static const String quiz = '/quiz'; // /quiz/:step
   static const String signIn = '/sign-in';
+  static const String emailSignIn = '/sign-in/email';
+  static const String register = '/register';
   static const String cosmic = '/cosmic';
 
   // Shell tabs
@@ -43,8 +48,10 @@ class AppRoutes {
   static const String paywallB = '/paywall/b';
 }
 
-final GlobalKey<NavigatorState> rootNavigatorKey =
-    GlobalKey<NavigatorState>(debugLabel: 'root');
+/// Alias to the global [navigatorKey] in `deep_link_handler.dart` so the
+/// API client and GoRouter share one key (used for session-expired dialogs
+/// fired from interceptors).
+GlobalKey<NavigatorState> get rootNavigatorKey => navigatorKey;
 final GlobalKey<NavigatorState> _shellNavigatorKey =
     GlobalKey<NavigatorState>(debugLabel: 'shell');
 
@@ -71,6 +78,14 @@ GoRouter buildRouter() {
       GoRoute(
         path: AppRoutes.signIn,
         builder: (_, __) => SignInScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.emailSignIn,
+        builder: (_, __) => const EmailLoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (_, __) => const RegisterScreen(),
       ),
       GoRoute(
         path: AppRoutes.cosmic,
