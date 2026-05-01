@@ -26,6 +26,56 @@ class _QuizScreenState extends State<QuizScreen> {
   final TextEditingController _birthLocation = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    _hydrateFromBuffer();
+  }
+
+  /// Re-populate the form when the user navigates back to a quiz step they
+  /// already answered (or returns from register). The buffer is the source of
+  /// truth between steps.
+  void _hydrateFromBuffer() {
+    final buffered = OnboardingBuffer.instance.snapshot()[widget.step];
+    if (buffered == null) return;
+    switch (widget.step) {
+      case 1:
+        final identity = buffered['identity'] as String?;
+        if (identity != null) {
+          final idx = AppStrings.quiz1Options.indexOf(identity);
+          if (idx >= 0) _singleChoice = idx;
+        }
+        break;
+      case 3:
+        final intentions =
+            (buffered['intentions'] as List?)?.cast<String>() ?? const [];
+        for (final s in intentions) {
+          final idx = AppStrings.quiz3Options.indexOf(s);
+          if (idx >= 0) _multiChoice.add(idx);
+        }
+        break;
+      case 5:
+        final date = buffered['birthDate'] as String?;
+        if (date != null) _birthDate = DateTime.tryParse(date);
+        final time = buffered['birthTime'] as String?;
+        if (time != null) {
+          final parts = time.split(':');
+          if (parts.length == 2) {
+            final h = int.tryParse(parts[0]);
+            final m = int.tryParse(parts[1]);
+            if (h != null && m != null) {
+              _birthTime = TimeOfDay(hour: h, minute: m);
+            }
+          }
+        }
+        break;
+      case 8:
+        final loc = buffered['birthLocation'] as String?;
+        if (loc != null) _birthLocation.text = loc;
+        break;
+    }
+  }
+
+  @override
   void dispose() {
     _birthLocation.dispose();
     super.dispose();
@@ -36,8 +86,9 @@ class _QuizScreenState extends State<QuizScreen> {
     final next = _nextStep(widget.step);
     if (next == null) {
       // Last quiz step — answers are buffered in memory; the register screen
-      // will replay them after /auth/register succeeds.
-      context.go(AppRoutes.register);
+      // will replay them after /auth/register succeeds. `push` keeps the quiz
+      // stack alive so the user can hit back from register to edit answers.
+      context.push(AppRoutes.register);
     } else {
       context.push('${AppRoutes.quiz}/$next');
     }
@@ -104,6 +155,23 @@ class _QuizScreenState extends State<QuizScreen> {
     return idx < 0 ? 1 : idx + 1;
   }
 
+  /// Whether the current step has the required fields filled in.
+  /// Steps 1 + 3 are pre-seeded so they always pass.
+  bool _canContinue() {
+    switch (widget.step) {
+      case 1:
+        return _singleChoice != null;
+      case 3:
+        return _multiChoice.isNotEmpty;
+      case 5:
+        return _birthDate != null && _birthTime != null;
+      case 8:
+        return _birthLocation.text.trim().isNotEmpty;
+      default:
+        return true;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // Pre-seed Quiz 1 with "Woman" and Quiz 3 with first two like the mockup
@@ -121,7 +189,7 @@ class _QuizScreenState extends State<QuizScreen> {
               showBack: true,
               titleWidget: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: LumenProgressBar(currentStep: _stepIndex() + 1, totalSteps: 5),
+                child: LumenProgressBar(currentStep: _stepIndex(), totalSteps: 5),
               ),
             ),
             Expanded(
@@ -134,7 +202,7 @@ class _QuizScreenState extends State<QuizScreen> {
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
               child: LumenButton(
                 label: AppStrings.quizContinue,
-                onPressed: _continue,
+                onPressed: _canContinue() ? _continue : null,
               ),
             ),
           ],
@@ -286,6 +354,7 @@ class _QuizScreenState extends State<QuizScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: TextField(
             controller: _birthLocation,
+            onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               hintText: AppStrings.quiz8Hint,
               hintStyle: const TextStyle(color: AppColors.textTertiary),

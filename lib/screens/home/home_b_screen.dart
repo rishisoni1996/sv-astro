@@ -1,74 +1,141 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_app/data/mock_data.dart';
+import 'package:flutter_app/modules/guidance/providers/guidance_provider.dart';
+import 'package:flutter_app/modules/users/providers/user_provider.dart';
 import 'package:flutter_app/router/app_router.dart';
 import 'package:flutter_app/utils/res/app_colors.dart';
 import 'package:flutter_app/utils/res/app_strings.dart';
 import 'package:flutter_app/widgets/lumen_card.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
-class HomeBScreen extends StatelessWidget {
+class HomeBScreen extends StatefulWidget {
   const HomeBScreen({super.key});
 
   @override
+  State<HomeBScreen> createState() => _HomeBScreenState();
+}
+
+class _HomeBScreenState extends State<HomeBScreen> {
+  late final GuidanceProvider _guidance;
+
+  @override
+  void initState() {
+    super.initState();
+    _guidance = GuidanceProvider()..loadDaily();
+  }
+
+  @override
+  void dispose() {
+    _guidance.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final user = MockData.currentUser;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-      children: [
-        _HeroCard(initials: user.initials),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: _ActionCard(
-                icon: Icons.mic_none_rounded,
-                title: AppStrings.homeRecordCta,
-                tint: AppColors.accentPurple,
-                onTap: () => context.push(AppRoutes.dreamEntry),
-              ),
+    return ChangeNotifierProvider<GuidanceProvider>.value(
+      value: _guidance,
+      child: Consumer2<UserProvider, GuidanceProvider>(
+        builder: (context, userProv, guidance, _) {
+          final initials = userProv.user?.initials.isNotEmpty == true
+              ? userProv.user!.initials
+              : (userProv.user?.name.isNotEmpty == true
+                  ? userProv.user!.name[0].toUpperCase()
+                  : 'L');
+          return RefreshIndicator(
+            onRefresh: guidance.loadDaily,
+            color: AppColors.accentPurple,
+            backgroundColor: AppColors.bgCard,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+              children: [
+                _HeroCard(
+                  initials: initials,
+                  daily: guidance.daily,
+                  loading: guidance.dailyLoading,
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _ActionCard(
+                        icon: Icons.mic_none_rounded,
+                        title: AppStrings.homeRecordCta,
+                        tint: AppColors.accentPurple,
+                        onTap: () => context.push(AppRoutes.dreamEntry),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _ActionCard(
+                        icon: Icons.style_outlined,
+                        title: AppStrings.homeTarotCta,
+                        tint: AppColors.accentGold,
+                        onTap: () => context.go(AppRoutes.readings),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                _WeeklyCard(
+                  onTap: () => context.push(AppRoutes.dreamPatterns),
+                ),
+                const SizedBox(height: 16),
+                LumenCard(
+                  onTap: () => context.go(AppRoutes.homeTodayAlt),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.swap_horiz,
+                        color: AppColors.accentPurple,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        'Switch layout (Home A)',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: AppColors.textPrimary,
+                              fontWeight: FontWeight.w500,
+                            ),
+                      ),
+                      const Spacer(),
+                      const Icon(
+                        Icons.chevron_right,
+                        color: AppColors.textTertiary,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _ActionCard(
-                icon: Icons.style_outlined,
-                title: AppStrings.homeTarotCta,
-                tint: AppColors.accentGold,
-                onTap: () => context.go(AppRoutes.readings),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        _WeeklyCard(onTap: () => context.push(AppRoutes.dreamPatterns)),
-        const SizedBox(height: 16),
-        LumenCard(
-          onTap: () => context.go(AppRoutes.homeTodayAlt),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            children: [
-              const Icon(Icons.swap_horiz,
-                  color: AppColors.accentPurple, size: 18),
-              const SizedBox(width: 10),
-              Text('Switch layout (Home A)',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w500)),
-              const Spacer(),
-              const Icon(Icons.chevron_right, color: AppColors.textTertiary),
-            ],
-          ),
-        ),
-      ],
+          );
+        },
+      ),
     );
   }
 }
 
 class _HeroCard extends StatelessWidget {
   final String initials;
-  const _HeroCard({required this.initials});
+  final dynamic daily;
+  final bool loading;
+  const _HeroCard({
+    required this.initials,
+    required this.daily,
+    required this.loading,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final dateBadge = daily?.dateBadge as String? ?? AppStrings.homeDateBadge;
+    final greeting = daily?.greeting as String? ?? AppStrings.homeGreeting;
+    final headline = daily?.headline as String? ?? AppStrings.homeGuidance;
+    final subtext = daily?.subtext as String? ?? AppStrings.homeSubGuidance;
+
     return LumenCard(
       padding: const EdgeInsets.all(22),
       gradient: AppColors.heroDarkGradient,
@@ -93,18 +160,23 @@ class _HeroCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.overlayWhite10,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(AppStrings.homeDateBadge,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 0.8,
-                    )),
+                child: Text(
+                  dateBadge,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: 0.8,
+                  ),
+                ),
               ),
               const SizedBox(height: 18),
               Container(
@@ -115,25 +187,42 @@ class _HeroCard extends StatelessWidget {
                   shape: BoxShape.circle,
                   gradient: AppColors.avatarGradient,
                 ),
-                child: Text(initials,
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.bgDeep,
-                    )),
+                child: Text(
+                  initials,
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.bgDeep,
+                  ),
+                ),
               ),
               const SizedBox(height: 14),
-              Text(AppStrings.homeGreeting,
-                  style: Theme.of(context).textTheme.headlineSmall),
+              Text(
+                greeting,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
               const SizedBox(height: 12),
-              Text(AppStrings.homeGuidance,
+              if (loading && daily == null)
+                const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.accentPurple,
+                  ),
+                )
+              else ...[
+                Text(
+                  headline,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: AppColors.textPrimary,
-                      height: 1.55,
-                      fontSize: 15)),
-              const SizedBox(height: 10),
-              Text(AppStrings.homeSubGuidance,
-                  style: Theme.of(context).textTheme.bodyMedium),
+                        color: AppColors.textPrimary,
+                        height: 1.55,
+                        fontSize: 15,
+                      ),
+                ),
+                const SizedBox(height: 10),
+                Text(subtext, style: Theme.of(context).textTheme.bodyMedium),
+              ],
             ],
           ),
         ],
@@ -174,13 +263,15 @@ class _ActionCard extends StatelessWidget {
             child: Icon(icon, color: tint, size: 18),
           ),
           const SizedBox(height: 16),
-          Text(title,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textPrimary,
-                height: 1.35,
-              )),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textPrimary,
+              height: 1.35,
+            ),
+          ),
         ],
       ),
     );
@@ -202,24 +293,32 @@ class _WeeklyCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.auto_awesome_outlined,
-                  color: AppColors.accentTeal, size: 18),
+              const Icon(
+                Icons.auto_awesome_outlined,
+                color: AppColors.accentTeal,
+                size: 18,
+              ),
               const SizedBox(width: 8),
-              Text(AppStrings.homeWeeklyTitle,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.accentTeal,
-                    letterSpacing: 1.2,
-                  )),
+              Text(
+                AppStrings.homeWeeklyTitle,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.accentTeal,
+                  letterSpacing: 1.2,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
-          Text(AppStrings.homeWeeklyBody,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+          Text(
+            AppStrings.homeWeeklyBody,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   color: AppColors.textPrimary,
                   fontSize: 15,
-                  height: 1.5)),
+                  height: 1.5,
+                ),
+          ),
         ],
       ),
     );

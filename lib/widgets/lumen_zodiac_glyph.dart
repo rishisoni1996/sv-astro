@@ -3,7 +3,18 @@ import 'package:flutter_app/utils/res/app_colors.dart';
 
 enum ZodiacSign {
   aries, taurus, gemini, cancer, leo, virgo,
-  libra, scorpio, sagittarius, capricorn, aquarius, pisces, sun,
+  libra, scorpio, sagittarius, capricorn, aquarius, pisces, sun;
+
+  /// Parse a backend-style sign name (case-insensitive). Returns null if the
+  /// string doesn't match any known sign.
+  static ZodiacSign? fromName(String? name) {
+    if (name == null || name.isEmpty) return null;
+    final lower = name.toLowerCase().trim();
+    for (final s in ZodiacSign.values) {
+      if (s.name == lower) return s;
+    }
+    return null;
+  }
 }
 
 class LumenZodiacGlyph extends StatelessWidget {

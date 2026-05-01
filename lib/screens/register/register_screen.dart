@@ -50,12 +50,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!mounted) return;
     if (!ok || auth.lastAuth == null) return;
 
-    context.read<UserProvider>().setUser(auth.lastAuth!.user);
+    final userProv = context.read<UserProvider>();
+    userProv.setUser(auth.lastAuth!.user);
 
     // Replay buffered quiz answers (best-effort). Failures are logged but
     // don't block navigation — onboarding answers are nice-to-have, not
     // gating. The user can re-do onboarding from settings if needed.
     await _replayOnboarding();
+
+    // Refetch /users/me so the auto-generated birthChart (Option A on
+    // backend) is hydrated for cosmic + /you on first visit. Failure here
+    // is non-blocking; the screens fall back to mock data.
+    await userProv.fetchMe();
 
     if (!mounted) return;
     context.go(AppRoutes.homeToday);

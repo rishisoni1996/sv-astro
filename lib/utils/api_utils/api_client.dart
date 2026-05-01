@@ -90,28 +90,37 @@ class ApiClient {
         onRequest: _requestInterceptor,
         onResponse: _responseInterceptor,
         onError: (DioException error, ErrorInterceptorHandler handler) async {
-          log("------------------------------------------------------------>");
-          log(
-            error.response?.requestOptions.path.split("v1").last ?? "Unknown",
-            name: "Endpoint",
-          );
-          log(
-            error.response?.statusCode.toString() ?? "Unknown",
-            name: "Error Code",
-          );
-          log(
-            error.response?.statusMessage.toString() ?? "Unknown",
-            name: "Error Message",
-          );
-          if (error.response?.data != null) {
+          final req = error.requestOptions;
+          final method = req.method;
+          final endpoint = req.path;
+          final status = error.response?.statusCode;
+
+          String payload = '';
+          if (req.data != null) {
             try {
-              final errorData = jsonEncode(error.response!.data);
-              debugPrint("Error Response Data: $errorData");
-            } catch (e) {
-              debugPrint("Error Response Data: [Error encoding: $e]");
+              payload = jsonEncode(req.data);
+            } catch (_) {
+              payload = req.data.toString();
             }
           }
-          log("------------------------------------------------------------>");
+          if (req.queryParameters.isNotEmpty) {
+            try {
+              final qp = jsonEncode(req.queryParameters);
+              payload = payload.isEmpty ? 'query=$qp' : '$payload  query=$qp';
+            } catch (_) {}
+          }
+
+          debugPrint("✗ $method $endpoint  [${status ?? 'no-status'}]");
+          if (payload.isNotEmpty) debugPrint("  Payload: $payload");
+          if (error.response?.data != null) {
+            try {
+              debugPrint("  Response: ${jsonEncode(error.response!.data)}");
+            } catch (e) {
+              debugPrint("  Response: [Error encoding: $e]");
+            }
+          } else if (error.message != null) {
+            debugPrint("  Error: ${error.message}");
+          }
 
           if (error.response?.statusCode == 401) {
             // Public auth endpoints — a 401 here means "wrong credentials" or
@@ -242,19 +251,34 @@ class ApiClient {
     Response response,
     ResponseInterceptorHandler handler,
   ) {
-    log("------------------------------------------------------------>");
-    log(response.requestOptions.path.split("v1").last, name: "Endpoint");
-    log(response.statusCode.toString(), name: "Response Code");
-    log(response.statusMessage.toString(), name: "Response Message");
+    final req = response.requestOptions;
+    final method = req.method;
+    final endpoint = req.path;
+    final status = response.statusCode;
 
-    try {
-      final responseData = jsonEncode(response.data);
-      debugPrint("Response Data: $responseData");
-    } catch (e) {
-      debugPrint("Response Data: [Error encoding: $e]");
+    String payload = '';
+    if (req.data != null) {
+      try {
+        payload = jsonEncode(req.data);
+      } catch (_) {
+        payload = req.data.toString();
+      }
+    }
+    if (req.queryParameters.isNotEmpty) {
+      try {
+        final qp = jsonEncode(req.queryParameters);
+        payload = payload.isEmpty ? 'query=$qp' : '$payload  query=$qp';
+      } catch (_) {}
     }
 
-    log("------------------------------------------------------------>");
+    debugPrint("→ $method $endpoint  [$status]");
+    if (payload.isNotEmpty) debugPrint("  Payload: $payload");
+    try {
+      debugPrint("  Response: ${jsonEncode(response.data)}");
+    } catch (e) {
+      debugPrint("  Response: [Error encoding: $e]");
+    }
+
     return handler.next(response);
   }
 

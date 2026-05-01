@@ -118,10 +118,11 @@ class AppStrings {
   // Patterns
   static const String patternsTitle = "Your patterns";
   static const String patternsSubtitle =
-      "Recurring symbols, themes, and emotional weather across your dreams.";
-  static const String patternsSymbols = "Recurring symbols";
-  static const String patternsThemes = "Emotional themes";
-  static const String patternsWeekly = "Weekly summary · Mar 8–14";
+      "The threads running through your dreams.";
+  static const String patternsSymbols = "RECURRING SYMBOLS";
+  static const String patternsThemes = "EMOTIONAL THEMES";
+  static const String patternsWeekly = "WEEKLY SUMMARY · MAR 8–14";
+  static const String patternsPremium = "PREMIUM";
   static const String patternsLocked = "Locked — Premium";
 
   // Tarot

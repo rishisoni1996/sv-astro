@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_app/modules/dreams/providers/dream_provider.dart';
 import 'package:flutter_app/router/app_router.dart';
 import 'package:flutter_app/utils/res/app_colors.dart';
 import 'package:flutter_app/utils/res/app_strings.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_app/widgets/lumen_button.dart';
 import 'package:flutter_app/widgets/lumen_card.dart';
 import 'package:flutter_app/widgets/lumen_chip.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 class DreamEntryScreen extends StatefulWidget {
   const DreamEntryScreen({super.key});
@@ -22,6 +24,7 @@ class _DreamEntryScreenState extends State<DreamEntryScreen>
   int _seconds = 0;
   Timer? _timer;
   late final AnimationController _pulse;
+  final _transcriptCtrl = TextEditingController();
 
   final Set<int> _typeTags = {1, 3}; // Recurring, Vivid pre-selected
   final Set<int> _emotionTags = {0}; // Peaceful pre-selected
@@ -39,6 +42,7 @@ class _DreamEntryScreenState extends State<DreamEntryScreen>
   void dispose() {
     _timer?.cancel();
     _pulse.dispose();
+    _transcriptCtrl.dispose();
     super.dispose();
   }
 
@@ -61,121 +65,204 @@ class _DreamEntryScreenState extends State<DreamEntryScreen>
     return '$m:$s';
   }
 
+  Future<void> _interpret(DreamProvider dreams) async {
+    FocusScope.of(context).unfocus();
+    final content = _transcriptCtrl.text.trim();
+    if (content.isEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            backgroundColor: AppColors.bgCard,
+            behavior: SnackBarBehavior.floating,
+            content: Text(
+              'Add a few words about your dream first.',
+              style: TextStyle(color: AppColors.textPrimary),
+            ),
+          ),
+        );
+      return;
+    }
+
+    final typeTags = _typeTags
+        .map((i) => AppStrings.entryTypeTags[i])
+        .toList();
+    final emotionTags = _emotionTags
+        .map((i) => AppStrings.entryEmotionTags[i])
+        .toList();
+
+    final created = await dreams.create(
+      content: content,
+      typeTags: typeTags,
+      emotionTags: emotionTags,
+    );
+
+    if (!mounted) return;
+    if (created != null) {
+      context.pushReplacement('${AppRoutes.dreamInterpretation}/${created.id}');
+    } else if (dreams.errorMessage != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            backgroundColor: AppColors.bgCard,
+            behavior: SnackBarBehavior.floating,
+            content: Text(
+              dreams.errorMessage!,
+              style: const TextStyle(color: AppColors.textPrimary),
+            ),
+          ),
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.bgDeep,
-      body: SafeArea(
-        child: Column(
-          children: [
-            LumenAppBar(
-              showBack: true,
-              titleWidget: Text('Mar 14, 5:32 AM',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w500)),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-                children: [
-                  const SizedBox(height: 16),
-                  Center(child: _micRing()),
-                  const SizedBox(height: 18),
-                  Center(
-                    child: Text(
-                      _timerLabel(),
-                      style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                            fontSize: 36,
-                            color: AppColors.textPrimary,
-                          ),
-                    ),
+    return ChangeNotifierProvider(
+      create: (_) => DreamProvider(),
+      child: Consumer<DreamProvider>(
+        builder: (context, dreams, _) => Scaffold(
+          backgroundColor: AppColors.bgDeep,
+          body: SafeArea(
+            child: Column(
+              children: [
+                LumenAppBar(
+                  showBack: true,
+                  titleWidget: Text(
+                    'New dream',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
                   ),
-                  const SizedBox(height: 4),
-                  Center(
-                    child: Text(
-                      _recording
-                          ? AppStrings.entryRecording
-                          : 'Tap the mic to begin',
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: _recording
-                                ? AppColors.accentPurple
-                                : AppColors.textTertiary,
-                          ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  LumenCard(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('TRANSCRIPT',
-                            style: Theme.of(context).textTheme.labelMedium),
-                        const SizedBox(height: 10),
-                        Text(
-                          _recording || _seconds > 0
-                              ? 'I was walking through my grandmother\'s house, but every door opened into another room I\'d never seen. The hallways kept going. I wasn\'t scared — I was curious.'
-                              : AppStrings.entryTranscriptHint,
-                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                color: _recording || _seconds > 0
-                                    ? AppColors.textPrimary
-                                    : AppColors.textTertiary,
-                                fontSize: 15,
-                                height: 1.55,
+                ),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                    children: [
+                      const SizedBox(height: 16),
+                      Center(child: _micRing()),
+                      const SizedBox(height: 18),
+                      Center(
+                        child: Text(
+                          _timerLabel(),
+                          style: Theme.of(context)
+                              .textTheme
+                              .displayMedium
+                              ?.copyWith(
+                                fontSize: 36,
+                                color: AppColors.textPrimary,
                               ),
                         ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: List.generate(
-                      AppStrings.entryTypeTags.length,
-                      (i) => LumenChip(
-                        label: AppStrings.entryTypeTags[i],
-                        selected: _typeTags.contains(i),
-                        tone: LumenChipTone.purple,
-                        onTap: () => setState(() {
-                          _typeTags.contains(i)
-                              ? _typeTags.remove(i)
-                              : _typeTags.add(i);
-                        }),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: List.generate(
-                      AppStrings.entryEmotionTags.length,
-                      (i) => LumenChip(
-                        label: AppStrings.entryEmotionTags[i],
-                        selected: _emotionTags.contains(i),
-                        tone: LumenChipTone.gold,
-                        onTap: () => setState(() {
-                          _emotionTags.contains(i)
-                              ? _emotionTags.remove(i)
-                              : _emotionTags.add(i);
-                        }),
+                      const SizedBox(height: 4),
+                      Center(
+                        child: Text(
+                          _recording
+                              ? AppStrings.entryRecording
+                              : 'Tap the mic, or type below',
+                          style: Theme.of(context)
+                              .textTheme
+                              .labelMedium
+                              ?.copyWith(
+                                color: _recording
+                                    ? AppColors.accentPurple
+                                    : AppColors.textTertiary,
+                              ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 20),
+                      LumenCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'TRANSCRIPT',
+                              style: Theme.of(context).textTheme.labelMedium,
+                            ),
+                            const SizedBox(height: 10),
+                            TextField(
+                              controller: _transcriptCtrl,
+                              maxLines: null,
+                              minLines: 4,
+                              keyboardType: TextInputType.multiline,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyLarge
+                                  ?.copyWith(
+                                    color: AppColors.textPrimary,
+                                    fontSize: 15,
+                                    height: 1.55,
+                                  ),
+                              decoration: InputDecoration(
+                                isCollapsed: true,
+                                border: InputBorder.none,
+                                hintText: AppStrings.entryTranscriptHint,
+                                hintStyle: Theme.of(context)
+                                    .textTheme
+                                    .bodyLarge
+                                    ?.copyWith(
+                                      color: AppColors.textTertiary,
+                                      fontSize: 15,
+                                      height: 1.55,
+                                    ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: List.generate(
+                          AppStrings.entryTypeTags.length,
+                          (i) => LumenChip(
+                            label: AppStrings.entryTypeTags[i],
+                            selected: _typeTags.contains(i),
+                            tone: LumenChipTone.purple,
+                            onTap: () => setState(() {
+                              _typeTags.contains(i)
+                                  ? _typeTags.remove(i)
+                                  : _typeTags.add(i);
+                            }),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: List.generate(
+                          AppStrings.entryEmotionTags.length,
+                          (i) => LumenChip(
+                            label: AppStrings.entryEmotionTags[i],
+                            selected: _emotionTags.contains(i),
+                            tone: LumenChipTone.gold,
+                            onTap: () => setState(() {
+                              _emotionTags.contains(i)
+                                  ? _emotionTags.remove(i)
+                                  : _emotionTags.add(i);
+                            }),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+                  child: LumenButton(
+                    label: AppStrings.entryInterpret,
+                    leadingIcon: Icons.auto_awesome,
+                    isLoading: dreams.isCreating,
+                    onPressed: () => _interpret(dreams),
+                  ),
+                ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-              child: LumenButton(
-                label: AppStrings.entryInterpret,
-                leadingIcon: Icons.auto_awesome,
-                onPressed: () => context.push(AppRoutes.dreamInterpretation),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

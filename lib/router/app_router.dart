@@ -12,6 +12,7 @@ import 'package:flutter_app/screens/paywall/paywall_b_screen.dart';
 import 'package:flutter_app/screens/quiz/quiz_screen.dart';
 import 'package:flutter_app/screens/sign_in/sign_in_screen.dart';
 import 'package:flutter_app/screens/splash/splash_screen.dart';
+import 'package:flutter_app/modules/readings/models/reading.dart';
 import 'package:flutter_app/screens/tarot_meaning/tarot_meaning_screen.dart';
 import 'package:flutter_app/screens/tarot_pull/tarot_pull_screen.dart';
 import 'package:flutter_app/screens/register/register_screen.dart';
@@ -43,7 +44,7 @@ class AppRoutes {
   static const String dreamEntry = '/dreams/entry';
   static const String dreamInterpretation = '/dreams/interpretation';
   static const String dreamPatterns = '/dreams/patterns';
-  static const String tarotMeaning = '/readings/meaning';
+  static const String tarotMeaning = '/tarot-meaning';
   static const String paywallA = '/paywall/a';
   static const String paywallB = '/paywall/b';
 }
@@ -128,9 +129,11 @@ GoRouter buildRouter() {
         builder: (_, __) => DreamEntryScreen(),
       ),
       GoRoute(
-        path: AppRoutes.dreamInterpretation,
+        path: '${AppRoutes.dreamInterpretation}/:dreamId',
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, __) => DreamInterpretationScreen(),
+        builder: (_, state) => DreamInterpretationScreen(
+          dreamId: state.pathParameters['dreamId'] ?? '',
+        ),
       ),
       GoRoute(
         path: AppRoutes.dreamPatterns,
@@ -140,7 +143,9 @@ GoRouter buildRouter() {
       GoRoute(
         path: AppRoutes.tarotMeaning,
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, __) => TarotMeaningScreen(),
+        builder: (_, state) => TarotMeaningScreen(
+          reading: state.extra is Reading ? state.extra as Reading : null,
+        ),
       ),
       GoRoute(
         path: AppRoutes.paywallA,
