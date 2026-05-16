@@ -94,7 +94,7 @@ class PatternsScreen extends StatelessWidget {
                                       ),
                                       const SizedBox(height: 14),
                                       SizedBox(
-                                        height: 150,
+                                        height: 162,
                                         child: ListView.separated(
                                           scrollDirection: Axis.horizontal,
                                           itemCount: p!.recurringSymbols.length,

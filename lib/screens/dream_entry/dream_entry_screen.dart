@@ -10,6 +10,8 @@ import 'package:flutter_app/widgets/lumen_card.dart';
 import 'package:flutter_app/widgets/lumen_chip.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:speech_to_text/speech_recognition_result.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 
 class DreamEntryScreen extends StatefulWidget {
   const DreamEntryScreen({super.key});
@@ -25,6 +27,10 @@ class _DreamEntryScreenState extends State<DreamEntryScreen>
   Timer? _timer;
   late final AnimationController _pulse;
   final _transcriptCtrl = TextEditingController();
+
+  final _speech = SpeechToText();
+  bool _speechAvailable = false;
+  String _baseTranscript = '';
 
   final Set<int> _typeTags = {1, 3}; // Recurring, Vivid pre-selected
   final Set<int> _emotionTags = {0}; // Peaceful pre-selected
@@ -42,21 +48,119 @@ class _DreamEntryScreenState extends State<DreamEntryScreen>
   void dispose() {
     _timer?.cancel();
     _pulse.dispose();
+    _speech.cancel();
     _transcriptCtrl.dispose();
     super.dispose();
   }
 
-  void _toggleRecord() {
-    setState(() => _recording = !_recording);
-    if (_recording) {
-      _pulse.repeat(reverse: true);
-      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-        setState(() => _seconds++);
-      });
-    } else {
-      _pulse.stop();
-      _timer?.cancel();
+  Future<void> _initSpeech() async {
+    try {
+      _speechAvailable = await _speech.initialize(
+        onStatus: _onSpeechStatus,
+        onError: (e) {
+          debugPrint('[STT] error: ${e.errorMsg} permanent=${e.permanent}');
+          if (!mounted) return;
+          _showSnack('Speech error: ${e.errorMsg}');
+          if (_recording) _stopRecording();
+        },
+        debugLogging: true,
+      );
+      debugPrint('[STT] initialize -> available=$_speechAvailable');
+    } catch (e) {
+      debugPrint('[STT] initialize threw: $e');
+      _speechAvailable = false;
     }
+  }
+
+  void _onSpeechStatus(String status) {
+    debugPrint('[STT] status: $status');
+    if (!mounted) return;
+    // Auto-stop on silence: native engine reports 'notListening' / 'done'.
+    if (_recording && (status == 'notListening' || status == 'done')) {
+      _stopRecording();
+    }
+  }
+
+  Future<void> _toggleRecord() async {
+    if (_recording) {
+      await _stopRecording();
+    } else {
+      await _startRecording();
+    }
+  }
+
+  Future<void> _startRecording() async {
+    if (!_speechAvailable) {
+      await _initSpeech();
+      if (!_speechAvailable) {
+        if (!mounted) return;
+        _showSnack('Microphone or speech recognition is unavailable.');
+        return;
+      }
+    }
+
+    final existing = _transcriptCtrl.text;
+    _baseTranscript =
+        existing.isEmpty || existing.endsWith(' ') ? existing : '$existing ';
+
+    try {
+      await _speech.listen(
+        onResult: _onSpeechResult,
+        listenFor: const Duration(minutes: 5),
+        pauseFor: const Duration(seconds: 30),
+        listenOptions: SpeechListenOptions(
+          partialResults: true,
+          listenMode: ListenMode.dictation,
+          cancelOnError: true,
+        ),
+      );
+    } catch (_) {
+      _showSnack('Could not start recording.');
+      return;
+    }
+
+    setState(() {
+      _recording = true;
+      _seconds = 0;
+    });
+    _pulse.repeat(reverse: true);
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _seconds++);
+    });
+  }
+
+  Future<void> _stopRecording() async {
+    await _speech.stop();
+    _timer?.cancel();
+    _pulse.stop();
+    if (!mounted) return;
+    setState(() => _recording = false);
+  }
+
+  void _onSpeechResult(SpeechRecognitionResult result) {
+    debugPrint(
+        '[STT] result final=${result.finalResult} words="${result.recognizedWords}"');
+    final combined = _baseTranscript + result.recognizedWords;
+    _transcriptCtrl.value = TextEditingValue(
+      text: combined,
+      selection: TextSelection.collapsed(offset: combined.length),
+    );
+  }
+
+  void _showSnack(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.bgCard,
+          behavior: SnackBarBehavior.floating,
+          content: Text(
+            message,
+            style: const TextStyle(color: AppColors.textPrimary),
+          ),
+        ),
+      );
   }
 
   String _timerLabel() {

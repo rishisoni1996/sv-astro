@@ -29,7 +29,9 @@ class _SplashScreenState extends State<SplashScreen>
       duration: const Duration(milliseconds: 1800),
     )..forward();
     // Run animation and gating in parallel; whichever finishes first waits.
-    _bootstrap();
+    // Defer to post-frame so provider notifications from fetchMe() don't
+    // fire during the first build.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _bootstrap());
   }
 
   Future<void> _bootstrap() async {

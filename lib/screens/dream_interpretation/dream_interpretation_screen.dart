@@ -28,6 +28,7 @@ class _DreamInterpretationScreenState extends State<DreamInterpretationScreen> {
   Dream? _dream;
   bool _dreamLoading = true;
   String? _dreamError;
+  bool _contentExpanded = false;
 
   @override
   void initState() {
@@ -144,34 +145,11 @@ class _DreamInterpretationScreenState extends State<DreamInterpretationScreen> {
                               style: Theme.of(context).textTheme.headlineMedium,
                             ),
                             const SizedBox(height: 16),
-                            LumenCard(
-                              padding: const EdgeInsets.all(16),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    dream.content,
-                                    maxLines: 3,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge
-                                        ?.copyWith(
-                                          fontSize: 14,
-                                          color: AppColors.textPrimary,
-                                          height: 1.5,
-                                        ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    AppStrings.interpReadFull,
-                                    style: const TextStyle(
-                                      color: AppColors.accentPurple,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
+                            _DreamContentCard(
+                              content: dream.content,
+                              expanded: _contentExpanded,
+                              onToggle: () => setState(
+                                () => _contentExpanded = !_contentExpanded,
                               ),
                             ),
                             const SizedBox(height: 22),
@@ -224,7 +202,7 @@ class _DreamInterpretationScreenState extends State<DreamInterpretationScreen> {
                               ),
                               const SizedBox(height: 12),
                               SizedBox(
-                                height: 132,
+                                height: 144,
                                 child: ListView.separated(
                                   scrollDirection: Axis.horizontal,
                                   itemCount: i.symbols.length,
@@ -242,6 +220,65 @@ class _DreamInterpretationScreenState extends State<DreamInterpretationScreen> {
                 ],
               ),
             ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _DreamContentCard extends StatelessWidget {
+  final String content;
+  final bool expanded;
+  final VoidCallback onToggle;
+  const _DreamContentCard({
+    required this.content,
+    required this.expanded,
+    required this.onToggle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textStyle = Theme.of(context).textTheme.bodyLarge?.copyWith(
+          fontSize: 14,
+          color: AppColors.textPrimary,
+          height: 1.5,
+        );
+    return LumenCard(
+      padding: const EdgeInsets.all(16),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final tp = TextPainter(
+            text: TextSpan(text: content, style: textStyle),
+            maxLines: 3,
+            textDirection: TextDirection.ltr,
+          )..layout(maxWidth: constraints.maxWidth);
+          final overflows = tp.didExceedMaxLines;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                content,
+                maxLines: expanded ? null : 3,
+                overflow: expanded ? null : TextOverflow.ellipsis,
+                style: textStyle,
+              ),
+              if (overflows) ...[
+                const SizedBox(height: 10),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onToggle,
+                  child: Text(
+                    expanded ? 'Show less' : AppStrings.interpReadFull,
+                    style: const TextStyle(
+                      color: AppColors.accentPurple,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ],
           );
         },
       ),
